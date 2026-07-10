@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚠️ Alertă</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #0a0a0a;
+    font-family: 'Courier New', monospace;
+    color: #ff2b2b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #scarePhase {
+    text-align: center;
+    padding: 20px;
+    animation: shake 0.15s infinite;
+  }
+  @keyframes shake {
+    0% { transform: translate(1px, 0px); }
+    25% { transform: translate(-1px, 1px); }
+    50% { transform: translate(1px, -1px); }
+    75% { transform: translate(-1px, -1px); }
+    100% { transform: translate(1px, 0px); }
+  }
+  #scarePhase h1 {
+    font-size: 8vw;
+    text-shadow: 0 0 15px red;
+    margin-bottom: 10px;
+  }
+  #warningIcon {
+    font-size: 15vw;
+    animation: pulse 0.4s infinite alternate;
+  }
+  @keyframes pulse {
+    from { opacity: 1; }
+    to { opacity: 0.3; }
+  }
+  .bar-container {
+    width: 80vw;
+    max-width: 400px;
+    background: #300;
+    border: 2px solid red;
+    border-radius: 6px;
+    margin: 20px auto;
+    overflow: hidden;
+  }
+  .bar {
+    height: 22px;
+    width: 0%;
+    background: red;
+    transition: width 0.05s linear;
+  }
+  #statusText {
+    font-size: 4vw;
+    margin-top: 10px;
+  }
+  #flash {
+    position: fixed;
+    inset: 0;
+    background: red;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Reveal phase */
+  #revealPhase {
+    display: none;
+    text-align: center;
+    color: #2bff6b;
+    padding: 20px;
+    animation: fadein 0.6s ease-in;
+  }
+  @keyframes fadein {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  #revealPhase h1 {
+    font-size: 9vw;
+  }
+  #revealPhase p {
+    font-size: 5vw;
+    color: #ccc;
+  }
+  .emoji {
+    font-size: 15vw;
+  }
+</style>
+</head>
+<body>
+
+<div id="flash"></div>
+
+<div id="scarePhase">
+  <div id="warningIcon">⚠️</div>
+  <h1>VIRUS DETECTAT!</h1>
+  <div class="bar-container">
+    <div class="bar" id="bar"></div>
+  </div>
+  <div id="statusText">Se accesează camera... 0%</div>
+</div>
+
+<div id="revealPhase">
+  <div class="emoji">😂🎉</div>
+  <h1>PĂCĂLICI!</h1>
+  <p>Relaxează-te, e doar o glumă bună!</p>
+  <p style="font-size:3.5vw; color:#888;">(telefonul tău e perfect ok)</p>
+</div>
+
+<script>
+  const messages = [
+    "Se accesează camera...",
+    "Se scanează contactele...",
+    "Se trimit pozele către server necunoscut...",
+    "Se activează microfonul...",
+    "Se șterge bateria..."
+  ];
+
+  let progress = 0;
+  let msgIndex = 0;
+  const bar = document.getElementById('bar');
+  const statusText = document.getElementById('statusText');
+  const flash = document.getElementById('flash');
+
+  function beep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.value = 880;
+      gain.gain.value = 0.05;
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.08);
+    } catch(e) {}
+  }
+
+  const interval = setInterval(() => {
+    progress += Math.random() * 6 + 2;
+    if (progress > 100) progress = 100;
+    bar.style.width = progress + "%";
+
+    const currentMsgIndex = Math.min(Math.floor(progress / 22), messages.length - 1);
+    if (currentMsgIndex !== msgIndex) {
+      msgIndex = currentMsgIndex;
+      beep();
+    }
+    statusText.textContent = messages[msgIndex] + " " + Math.floor(progress) + "%";
+
+    if (Math.random() < 0.15) {
+      flash.style.opacity = 0.3;
+      setTimeout(() => flash.style.opacity = 0, 80);
+    }
+
+    if (progress >= 100) {
+      clearInterval(interval);
+      beep();
+      setTimeout(() => {
+        document.getElementById('scarePhase').style.display = 'none';
+        document.getElementById('revealPhase').style.display = 'block';
+      }, 400);
+    }
+  }, 120);
+</script>
+
+</body>
+</html>
